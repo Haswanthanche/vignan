@@ -1,0 +1,213 @@
+ <!DOCTYPE html>
+<html>
+<head>
+    <title>Vignan Quiz Hub</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            width: 80%;
+            margin: auto;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .question {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        #timer {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- MODULE PAGE -->
+    <div id="modulePage">
+        <h2>Select Module</h2>
+
+        <button onclick="selectModule('Python')">Python</button>
+        <button onclick="selectModule('C')">C</button>
+        <button onclick="selectModule('Java')">Java</button>
+        <button onclick="selectModule('DBMS')">DBMS</button>
+        <button onclick="selectModule('OS')">OS</button>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="hidden">
+        <h2 id="moduleTitle"></h2>
+
+        <p>Name: <input type="text" id="name"></p>
+        <p>Reg No: <input type="text" id="reg"></p>
+
+        <button onclick="startQuiz()">Login</button>
+    </div>
+
+    <!-- QUIZ PAGE -->
+    <div id="quizPage" class="hidden">
+        <h2 id="quizTitle"></h2>
+
+        <p>Time Left: <span id="timer">05:00</span></p>
+
+        <form id="quizForm">
+            <div id="questions"></div>
+            <button type="button" onclick="submitQuiz()">Submit</button>
+        </form>
+
+        <h3 id="result"></h3>
+    </div>
+
+</div>
+
+<script>
+
+let selectedModule = "";
+
+/* MODULE SELECT */
+function selectModule(module) {
+    selectedModule = module;
+
+    document.getElementById("modulePage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+
+    document.getElementById("moduleTitle").innerText = module + " Quiz Login";
+}
+
+/* LOGIN → QUIZ */
+function startQuiz() {
+    let name = document.getElementById("name").value;
+    let reg = document.getElementById("reg").value;
+
+    if(name === "" || reg === "") {
+        alert("Enter Name & Reg No");
+        return;
+    }
+
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("quizPage").classList.remove("hidden");
+
+    document.getElementById("quizTitle").innerText = selectedModule + " Quiz";
+
+    loadQuestions(selectedModule);
+    startTimer();
+}
+
+/* QUESTIONS DATA */
+const pythonQuestions = [
+    {q:"Python is?", a:["Language","Animal","Game","OS"], c:0},
+    {q:"Keyword for function?", a:["func","def","define","fun"], c:1},
+    {q:"List index starts?", a:["1","0","-1","2"], c:1},
+    {q:"Which is mutable?", a:["tuple","list","string","int"], c:1},
+    {q:"Output 3+2?", a:["4","5","6","7"], c:1}
+];
+
+/* Load questions based on module */
+function loadQuestions(module) {
+    let questions = [];
+
+    if(module === "Python") {
+        questions = pythonQuestions;
+    } else {
+        questions = [
+            {q:"Sample Question 1", a:["A","B","C","D"], c:0},
+            {q:"Sample Question 2", a:["A","B","C","D"], c:1}
+        ];
+    }
+
+    const qDiv = document.getElementById("questions");
+    qDiv.innerHTML = "";
+
+    questions.forEach((q, i) => {
+        let html = `<div class="question">
+            <p>${i+1}. ${q.q}</p>`;
+
+        q.a.forEach((opt, j) => {
+            html += `<input type="radio" name="q${i}" value="${j}"> ${opt}<br>`;
+        });
+
+        html += `</div>`;
+
+        qDiv.innerHTML += html;
+    });
+
+    window.currentQuestions = questions;
+}
+
+/* SUBMIT QUIZ */
+function submitQuiz() {
+    let score = 0;
+
+    currentQuestions.forEach((q, i) => {
+        let ans = document.querySelector(`input[name="q${i}"]:checked`);
+        if(ans && parseInt(ans.value) === q.c) {
+            score++;
+        }
+    });
+
+    let name = document.getElementById("name").value;
+    let reg = document.getElementById("reg").value;
+
+    document.getElementById("result").innerHTML =
+        `Name: ${name} | Reg: ${reg} <br> Score: ${score}/${currentQuestions.length}`;
+}
+
+/* TIMER */
+let time;
+
+function startTimer() {
+    time = 300;
+
+    const timer = setInterval(() => {
+        let min = Math.floor(time / 60);
+        let sec = time % 60;
+
+        document.getElementById("timer").innerText =
+            `${min}:${sec < 10 ? '0' : ''}${sec}`;
+
+        time--;
+
+        if(time < 0) {
+            clearInterval(timer);
+            alert("Time Up!");
+            submitQuiz();
+        }
+
+    }, 1000);
+}
+
+</script>
+</body>
+</html>
